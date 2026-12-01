@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LudoArena Ethiopia — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --accent: #10b981;
+      --accent-2: #3b82f6;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand { font-weight: 800; font-size: 1.05rem; }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 0.72rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+    }
+
+    button.secondary { background: var(--accent-2); }
+    button.warn { background: var(--warn); color: #111827; }
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 9px 6px;
+      font-size: 0.82rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-2);
+      color: #fff;
+      border-color: var(--accent-2);
+    }
+
+    .hidden { display: none; }
+
+    .dice-box {
+      text-align: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 10px 0;
+    }
+
+    .dice-num { font-size: 2.2rem; font-weight: 900; color: var(--warn); }
+
+    .keno-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+
+    .keno-num {
+      padding: 10px 0;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .keno-num.selected {
+      background: var(--accent-2);
+      border-color: #93c5fd;
+    }
+
+    .keno-num.hit {
+      background: var(--accent);
+      border-color: #6ee7b7;
+      color: #06281e;
+    }
+
+    .log {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .log-item { padding: 5px 0; border-bottom: 1px solid #1e293b; }
+    .log-item:last-child { border-bottom: none; }
+    .note { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="brand">LudoArena <span>Ethiopia</span></div>
+        <div class="note">@LudoArenaEthiopiaBot • 15% House Fee</div>
+      </div>
+      <div class="badge" id="tgStatus">Mini App Ready</div>
+    </div>
+
+    <div class="card" id="authCard">
+      <h3 style="margin:0 0 8px;">Account Registration</h3>
+      <p class="note" style="margin-top:0;">Register with your Ethiopian phone number to play Ludo & Keno.</p>
+      <label for="phoneInput">Phone Number (e.g. +251911223344)</label>
+      <input id="phoneInput" type="tel" placeholder="+2519..." />
+      <button onclick="registerUser()">Register / Continue</button>
+    </div>
+
+    <div id="dashboard" class="hidden">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Player Phone</div>
+          <div class="stat-val" id="userPhoneDisp" style="font-size:0.92rem;">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Wallet Balance</div>
+          <div class="stat-val" id="balanceDisp" style="color:#34d399;">0.00 ETB</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('ludo', this)">Ludo</button>
+        <button class="tab-btn" onclick="switchTab('keno', this)">Keno</button>
+        <button class="tab-btn" onclick="switchTab('wallet', this)">Deposit/Cashout</button>
+      </div>
+
+      <div class="card tab-panel" id="tab-ludo">
+        <h3 style="margin:0 0 6px;">Ludo Quick Match (Demo)</h3>
+        <p class="note" style="margin-top:0;">Roll dice against bot. Win pays 1.7x stake after 15% house commission.</p>
+        <label for="ludoStake">Stake (ETB)</label>
+        <input id="ludoStake" type="number" value="50" min="10" step="10" />
+
+        <div class="dice-box">
+          <div class="note">Your Roll vs Bot Roll</div>
+          <div class="dice-num" id="diceResult">🎲 - vs -</div>
+          <div class="note" id="ludoOutcome">Press Roll to play</div>
+        </div>
+
+        <button class="secondary" onclick="playLudo()">Roll Dice & Play</button>
+      </div>
+
+      <div class="card tab-panel hidden" id="tab-keno">
+        <h3 style="margin:0 0 6px;">Keno (Pick up to 5 numbers)</h3>
+        <p class="note" style="margin-top:0;">Select 1 to 5 numbers (1–20). 2+ hits win payout (15% house fee applied).</p>
+        <div class="keno-grid" id="kenoGrid"></div>
+        <label for="kenoStake">Stake (ETB)</label>
+        <input id="kenoStake" type="number" value="20" min="5" step="5" />
+        <button class="warn" onclick="playKeno()">Draw Keno Numbers</button>
+        <div class="note" id="kenoOutcome" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card tab-panel hidden" id="tab-wallet">
+        <h3 style="margin:0 0 6px;">Deposit to Owner & Withdraw</h3>
+        <p class="note" style="margin-top:0;">
+          Send payment to Owner Phone: <strong id="ownerPhoneText">0922339667</strong>.
+        </p>
+
+        <label for="depositAmount">Deposit Amount (ETB)</label>
+        <input id="depositAmount" type="number" value="100" min="10" />
+        <label for="depositRef">Transaction / SMS Reference</label>
+        <input id="depositRef" type="text" placeholder="e.g. TXN123456" />
+        <button onclick="requestDeposit()" style="margin-bottom:14px;">Submit Deposit Request</button>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
+
+        <label for="withdrawAmount">Withdraw Amount (ETB)</label>
+        <input id="withdrawAmount" type="number" value="50" min="10" />
+        <label for="withdrawPhone">Payout Phone Number</label>
+        <input id="withdrawPhone" type="tel" placeholder="+2519..." />
+        <button class="secondary" onclick="requestWithdraw()">Request Withdrawal</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong>Activity & Commission Log</strong>
+          <button class="ghost" style="width:auto;padding:4px 8px;font-size:0.75rem;" onclick="logoutUser()">Change Phone</button>
+        </div>
+        <div class="log" id="activityLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_PHONE = "0922339667";
+    const COMMISSION_RATE = 0.15;
+    const STORAGE_KEY = "ludoarena_et_state_v1";
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      document.getElementById("tgStatus").textContent = tg.initDataUnsafe?.user?.first_name
+        ? "Hi, " + tg.initDataUnsafe.user.first_name
+        : "Telegram Connected";
+    }
+
+    document.getElementById("ownerPhoneText").textContent = OWNER_PHONE;
+
+    let state = loadState();
+    let selectedKeno = [];
+
+    function defaultState() {
+      return {
+        phone: null,
+        balance: 0,
+        houseCommissionTotal: 0,
+        logs: ["App initialized. Demo mode active."]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function addLog(msg) {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.logs.unshift(`[${time}] ${msg}`);
+      state.logs = state.logs.slice(0, 30);
+    }
+
+    function registerUser() {
+      const phone = document.getElementById("phoneInput").value.trim();
+      if (!phone || phone.length < 9) {
+        alert("Please enter a valid phone number.");
+        return;
+      }
+      state.phone = phone;
+      document.getElementById("withdrawPhone").value = phone;
+      addLog(`Registered/logged in with ${phone}`);
+      saveState();
+    }
+
+    function logoutUser() {
+      state.phone = null;
+      saveState();
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      if (btnEl) btnEl.classList.add("active");
+    }
+    function playLudo() {
+      const stake = Number(document.getElementById("ludoStake").value);
+      if (!stake || stake <= 0) return alert("Enter a valid stake.");
+      if (state.balance < stake) return alert("Insufficient balance. Deposit first.");
+
+      state.balance -= stake;
+      const myRoll = Math.floor(Math.random() * 6) + 1;
+      const botRoll = Math.floor(Math.random() * 6) + 1;
+      document.getElementById("diceResult").textContent = `🎲 ${myRoll} vs ${botRoll}`;
+
+      if (myRoll > botRoll) {
+        const grossPool = stake * 2;
+        const fee = +(grossPool * COMMISSION_RATE).toFixed(2);
+        const payout = +(grossPool - fee).toFixed(2);
+        state.balance = +(state.balance + payout).toFixed(2);
+        state.houseCommissionTotal = +(state.houseCommissionTotal + fee).toFixed(2);
+        document.getElementById("ludoOutcome").textContent = `You won ${payout} ETB (15% fee: ${fee} ETB)`;
+        addLog(`Ludo WIN: +${payout} ETB (Fee ${fee} ETB)`);
+      } else if (myRoll === botRoll) {
+        const fee = +(stake * COMMISSION_RATE).toFixed(2);
+        const refund = +(stake - fee).toFixed(2);
+        state.balance = +(state.balance + refund).toFixed(2);
+        state.houseCommissionTotal = +(state.houseCommissionTotal + fee).toFixed(2);
+        document.getElementById("ludoOutcome").textContent = `Draw! Refunded ${refund} ETB after 15% fee`;
+        addLog(`Ludo DRAW: refunded ${refund} ETB`);
+      } else {
+        const fee = +(stake * COMMISSION_RATE).toFixed(2);
+        state.houseCommissionTotal = +(state.houseCommissionTotal + fee).toFixed(2);
+        document.getElementById("ludoOutcome").textContent = `Bot won. Lost ${stake} ETB`;
+        addLog(`Ludo LOSS: -${stake} ETB`);
+      }
+      saveState();
+    }
+
+    function initKenoGrid() {
+      const grid = document.getElementById("kenoGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 20; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "keno-num";
+        btn.textContent = i;
+        btn.onclick = () => toggleKenoNum(i, btn);
+        grid.appendChild(btn);
+      }
+    }
+
+    function toggleKenoNum(num, btn) {
+      btn.classList.remove("hit");
+      const idx = selectedKeno.indexOf(num);
+      if (idx > -1) {
+        selectedKeno.splice(idx, 1);
+        btn.classList.remove("selected");
+      } else {
+        if (selectedKeno.length >= 5) {
+          return alert("You can select up to 5 numbers.");
+        }
+        selectedKeno.push(num);
+        btn.classList.add("selected");
+      }
+    }
+
+    function playKeno() {
+      const stake = Number(document.getElementById("kenoStake").value);
+      if (selectedKeno.length === 0) return alert("Pick at least 1 Keno number.");
+      if (!stake || stake <= 0) return alert("Enter a valid stake.");
+      if (state.balance < stake) return alert("Insufficient balance. Deposit first.");
+
+      state.balance -= stake;
+      const drawn = [];
+      while (drawn.length < 5) {
+        const r = Math.floor(Math.random() * 20) + 1;
+        if (!drawn.includes(r)) drawn.push(r);
+      }
+
+      const buttons = document.querySelectorAll(".keno-num");
+      buttons.forEach(b => b.classList.remove("hit"));
+
+      let hits = 0;
+      selectedKeno.forEach(n => {
+        if (drawn.includes(n)) {
+          hits++;
+          buttons[n - 1].classList.add("hit");
+        }
+      });
+
+      const fee = +(stake * COMMISSION_RATE).toFixed(2);
+      state.houseCommissionTotal = +(state.houseCommissionTotal + fee).toFixed(2);
+
+      let multiplier = hits >= 3 ? 2.5 : hits === 2 ? 1.4 : 0;
+      const payout = +(stake * multiplier).toFixed(2);
+      state.balance = +(state.balance + payout).toFixed(2);
+
+      const msg = `Drawn: [${drawn.join(", ")}] • Hits: ${hits} • Payout: ${payout} ETB`;
+      document.getElementById("kenoOutcome").textContent = msg;
+      addLog(`Keno (${hits} hits): stake ${stake}, payout ${payout} ETB`);
+      saveState();
+    }
+
+    function requestDeposit() {
+      const amt = Number(document.getElementById("depositAmount").value);
+      const ref = document.getElementById("depositRef").value.trim() || "NO-REF";
+      if (!amt || amt <= 0) return alert("Enter valid deposit amount.");
+
+      state.balance = +(state.balance + amt).toFixed(2);
+      addLog(`Deposit ${amt} ETB to ${OWNER_PHONE} (Ref: ${ref}) [Demo Credited]`);
+
+      if (tg && tg.sendData) {
+        tg.sendData(JSON.stringify({
+          type: "deposit_request",
+          phone: state.phone,
+          ownerPhone: OWNER_PHONE,
+          amount: amt,
+          ref
+        }));
+      }
+      saveState();
+    }
+
+    function requestWithdraw() {
+      const amt = Number(document.getElementById("withdrawAmount").value);
+      const toPhone = document.getElementById("withdrawPhone").value.trim() || state.phone;
+      if (!amt || amt <= 0) return alert("Enter valid withdrawal amount.");
+      if (state.balance < amt) return alert("Insufficient balance.");
+
+      state.balance = +(state.balance - amt).toFixed(2);
+      addLog(`Withdraw request: ${amt} ETB to ${toPhone}`);
+
+      if (tg && tg.sendData) {
+        tg.sendData(JSON.stringify({
+          type: "withdraw_request",
+          phone: state.phone,
+          toPhone,
+          amount: amt
+        }));
+      }
+      saveState();
+    }
+
+    function render() {
+      const loggedIn = Boolean(state.phone);
+      document.getElementById("authCard").classList.toggle("hidden", loggedIn);
+      document.getElementById("dashboard").classList.toggle("hidden", !loggedIn);
+
+      if (loggedIn) {
+        document.getElementById("userPhoneDisp").textContent = state.phone;
+        document.getElementById("balanceDisp").textContent = `${state.balance.toFixed(2)} ETB`;
+      }
+
+      const logEl = document.getElementById("activityLog");
+      logEl.innerHTML = state.logs.map(item => `<div class="log-item">${item}</div>`).join("");
+    }
+
+    initKenoGrid();
+    render();
+  </script>
+</body>
+</html>
